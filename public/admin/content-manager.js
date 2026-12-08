@@ -81,10 +81,20 @@ export function initContentManager({ getKey }) {
   $('gallery-check').addEventListener('click', () => checkPublication());
   $('gallery-publish').addEventListener('click', async () => {
     if (working || galleryBusy || preview || staleGallery || !galleryState.configured || !Number.isSafeInteger(galleryState.revision)) return;
-    if (!confirm('Publish this gallery? Visitors will see this version when they next load the page. Removed or hidden photos leave the gallery, but stored files remain in photo storage.')) return;
-    const session = generation; working = true; setButtons(); status('gallery', 'Saving your photo batch…');
+    const missingDescription = photos.findIndex(photo => photo.visible && !photo.alt.trim());
+    if (missingDescription !== -1) {
+      const description = $('gallery-list').children[missingDescription].querySelector('[data-image-description]');
+      const message = `Photo ${missingDescription + 1} needs an image description before publishing.`;
+      description.setCustomValidity(message);
+      description.reportValidity();
+      description.focus();
+      status('gallery', message);
+      say(message);
+      return;
+    }
+
+    const form = new FormData();
     try {
-      const form = new FormData();
       const items = photos.map((photo, index) => {
         const file = photo.blob && !photo.uploaded ? `photo-${index}` : null;
         if (file) form.append(file, photo.blob, `${file}.webp`);
@@ -92,7 +102,20 @@ export function initContentManager({ getKey }) {
       });
       const metadata = validateGallery({ version: 1, publication: '', photos: items }, { allowFiles: true });
       if (items.filter(item => item.file).length > 10) throw new Error('Publish up to 10 new photos at a time.');
-      form.append('metadata', JSON.stringify(metadata)); form.append('revision', galleryState.revision);
+      form.append('metadata', JSON.stringify(metadata));
+      form.append('revision', galleryState.revision);
+    } catch (error) {
+      status('gallery', error.message);
+      say(error.message);
+      return;
+    }
+
+    if (!confirm('Publish this gallery? Visitors will see this version when they next load the page. Removed or hidden photos leave the gallery, but stored files remain in photo storage.')) return;
+    const session = generation;
+    working = true;
+    setButtons();
+    status('gallery', 'Saving your photo batch…');
+    try {
       const result = await galleryApi(form); if (generation !== session) return;
       // Keep local previews while checking the public view of the saved publication.
       photos = result.gallery.photos.map((photo, index) => ({ ...photo, src: photos[index].src, ...(photos[index].blob ? { blob: photos[index].blob } : {}) }));
@@ -103,7 +126,7 @@ export function initContentManager({ getKey }) {
       catch { say('Gallery published, but the browser draft could not be updated.'); }
       status('gallery', 'Gallery published · checking the public view'); renderGallery();
       void checkPublication(result.gallery.publication, 3);
-    } catch (error) { if (generation === session) { status('gallery', 'Publication was not confirmed. Reload saved gallery before retrying.'); say(error.message); } }
+    } catch (error) { if (generation === session) { status('gallery', error.message + ' Publication was not confirmed.'); say(error.message); } }
     finally { working = false; setButtons(); }
   });
   $('gallery-reload').addEventListener('click', async () => {
@@ -122,7 +145,7 @@ export function initContentManager({ getKey }) {
   function field(label, value, change, { type = 'text', max = 500, placeholder = '' } = {}) {
     const wrap = node('label', label); const input = node('input'); input.type = type; input.value = value;
     input.maxLength = max; input.placeholder = placeholder;
-    input.addEventListener('input', () => change(input.value)); wrap.append(input); return wrap;
+    input.addEventListener('input', () => { input.setCustomValidity(''); change(input.value); }); wrap.append(input); return wrap;
   }
   function button(label, action, disabled = false) { const b = node('button', label, 'secondary'); b.type = 'button'; b.disabled = disabled; b.addEventListener('click', action); return b; }
   function orderActions(items, index, section, render) {
@@ -153,7 +176,9 @@ export function initContentManager({ getKey }) {
     $('gallery-count').textContent = `${photos.length} photo${photos.length === 1 ? '' : 's'}`;
     photos.forEach((photo, index) => {
       const card = node('article'); const image = node('img'); image.src = photo.src; image.alt = photo.alt || 'Selected photo preview';
-      card.append(image, field('Caption (optional)', photo.caption, value => { photo.caption = value; mark('gallery'); }), field('Image description', photo.alt, value => { photo.alt = value; mark('gallery'); }, { placeholder: 'Describe the photo for someone who cannot see it' }), visibleField(photo, 'gallery'), orderActions(photos, index, 'gallery', renderGallery)); $('gallery-list').append(card);
+      const description = field('Image description (required for visible photos)', photo.alt, value => { photo.alt = value; mark('gallery'); }, { placeholder: 'Describe what is shown in this photo' });
+      description.querySelector('input').dataset.imageDescription = '';
+      card.append(image, field('Caption (optional)', photo.caption, value => { photo.caption = value; mark('gallery'); }), description, visibleField(photo, 'gallery'), orderActions(photos, index, 'gallery', renderGallery)); $('gallery-list').append(card);
     });
   }
   function fillDetails() {
