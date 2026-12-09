@@ -1,6 +1,6 @@
 import { defaults, validateContent } from '../assets/content-core.js';
 import { renderContent } from '../assets/content-render.js';
-import { MAX_PHOTOS, photoSource, validateGallery, validateCategories } from '../assets/gallery-core.js?v=20261209-design';
+import { MAX_PHOTOS, photoSource, validateGallery, validateCategories } from '../assets/gallery-core.js?v=20261209-design2';
 import { confirmAction } from './confirm.js';
 import { initStorageManager } from './storage-manager.js';
 

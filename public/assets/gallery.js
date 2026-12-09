@@ -1,5 +1,5 @@
-import { validateGallery } from './gallery-core.js?v=20261209-design';
-import { renderContent } from './content-render.js?v=20261209-design';
+import { validateGallery } from './gallery-core.js?v=20261209-design2';
+import { renderContent } from './content-render.js?v=20261209-design2';
 import { enhanceGallery } from './gallery-viewer.js';
 const target = document.querySelector('main .content');
 try {

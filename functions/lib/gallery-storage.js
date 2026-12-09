@@ -1,4 +1,4 @@
-import { validateGallery } from '../../public/assets/gallery-core.js';
+import { validateGallery, photoSource } from '../../public/assets/gallery-core.js';
 import { GalleryError } from './gallery-error.js';
 
 export const isGalleryKey = key => typeof key === 'string' && /^gallery\/[a-f0-9]{64}\.webp$/.test(key);
@@ -55,7 +55,10 @@ export async function cleanQueuedObjects({ db, bucket, lease, origin, onlyKeys }
       // This site does not populate Cache API entries, but purge a matching one
       // if it exists. New media responses require revalidation on every use.
       if (origin && typeof caches !== 'undefined') {
-        try { await caches.default.delete(new Request(`${origin}/media/${item.key}`)); }
+        try {
+          const id = item.key.slice('gallery/'.length).replace(/\.webp$/, '');
+          for (const path of [`/media/${item.key}`, photoSource(id)]) await caches.default.delete(new Request(origin + path));
+        }
         catch { /* R2 is deleted; HTTP revalidation still prevents reuse by new clients. */ }
       }
     } catch {

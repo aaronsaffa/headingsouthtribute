@@ -1,6 +1,6 @@
 export const MAX_PHOTOS = 100;
 export const MAX_CATEGORIES = 30;
-export const photoSource = id => `/media/gallery/${id}.webp`;
+export const photoSource = id => `/media/gallery/${id}.webp?v=20261209`;
 export const photoObjectKey = id => `gallery/${id}.webp`;
 export const emptyGallery = () => ({ version: 1, publication: '', photos: [], categories: [] });
 

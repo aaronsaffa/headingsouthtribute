@@ -43,7 +43,7 @@ Publishing validates/uploads before committing gallery metadata. Confirmed remov
 
 Maintenance scans only list recognized, unreferenced gallery keys, with stored filename, size and upload date where available. Paginated scans must finish before Delete all is enabled. Selected/all deletion needs a typed confirmation; the server rechecks gallery revision and references under the lease. Unknown paths and other features' objects are excluded. The UI blocks maintenance while the current gallery draft differs from saved data. Other devices' unsaved browser drafts cannot be inspected by the server.
 
-New media responses require HTTP revalidation, and matching Cache API entries are removed when applicable. Already-downloaded files and browser copies cached under the older year-long policy cannot be remotely recalled. Deleting R2 objects prevents fresh retrieval once existing caches expire/revalidate.
+Gallery media URLs carry a cache-policy version so refreshed pages bypass legacy immutable browser entries. New media responses require HTTP revalidation, and matching Cache API entries are removed when applicable. Already-downloaded files and browser copies cached under the older year-long policy cannot be remotely recalled. Deleting R2 objects prevents fresh retrieval once existing caches expire/revalidate.
 
 ## Validation and delivery
 

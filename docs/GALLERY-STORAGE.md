@@ -35,7 +35,7 @@ Gallery storage maintenance previews recognized, unreferenced gallery/<64 hex>.w
 
 Optional categories live in the version-1 gallery JSON. Legacy records default to uncategorized; older clients preserve saved assignments. Category metadata and internal object keys are omitted from public responses. Category removal keeps images intact.
 
-New media responses require HTTP revalidation, and matching Cache API entries are deleted where applicable. Copies already downloaded or cached under the earlier year-long policy cannot be remotely recalled. See ../DESIGN_SYSTEM.md for the complete storage and UI contracts.
+Gallery media URLs are versioned to bypass older immutable cache entries on refreshed pages. New media responses require HTTP revalidation, and matching Cache API entries are deleted where applicable. Copies already downloaded or cached under the earlier year-long policy cannot be remotely recalled. See ../DESIGN_SYSTEM.md for the complete storage and UI contracts.
 
 ## Final environment verification
 
