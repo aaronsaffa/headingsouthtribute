@@ -1,4 +1,4 @@
-@import url('../assets/design-tokens.css?v=20261209-design');
+@import url('../assets/design-tokens.css?v=20261209-reference');
 * { box-sizing: border-box; }
 :root { background: var(--color-bg); color: var(--color-text); font: 16px/1.7 var(--font-body); }
 body { margin: 0; }

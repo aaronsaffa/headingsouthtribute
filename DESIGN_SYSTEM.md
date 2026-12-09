@@ -10,26 +10,33 @@ The visual direction is cinematic, modern Americana: restrained dark surfaces, w
 | --- | --- |
 | Charcoal background | `--color-bg: #1c1714` |
 | Espresso surface | `--color-surface: #2b211b` |
-| Readable translucent panel | `--color-panel: rgb(28 23 20 / .94)` |
-| Primary / secondary text | `--color-text: #f5e8d5`, `--color-muted: #c9b8a4` |
+| Readable translucent panel | `--color-panel: rgb(43 33 27 / .76)` |
+| Primary / secondary text | `--color-text: #f5e8d5`, `--color-muted: #decdb8` |
 | Amber accent | `--color-accent: #e8aa68` |
-| Bronze borders | `--color-border`, `--color-border-strong` |
+| Bronze borders | `--color-border`, `--color-border-strong`, `--color-panel-border` |
 | Destructive control | `--color-danger: #ffb3a6` |
 | Type | `--font-display` Georgia; `--font-body` Arial/Helvetica/system sans |
 | Spacing | `--space-*`: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 px |
-| Corners | `--radius-control` 10px; `--radius-card` 12px; `--radius-panel` 16px |
+| Corners | `--radius-control` 10px; `--radius-card` 12px; `--radius-panel` 24px; `--radius-thumbnail` 18px |
 | Layout | Responsive `--page-gutter` / `--panel-padding`; 1120px reading panel, 1280px wide panel |
+| Navigation | `--nav-max-width` 1360px; `--nav-height` 80px; shared `--nav-brand-width`, `--nav-column-gap`, `--nav-link-gap` |
+| Glass surface | `--panel-blur` 12px; bronze panel border; `--shadow-panel` restrained 12/40px shadow |
+| Gallery | 3:2 crop; 280px minimum grid track, 420px maximum thumbnail width; 24px grid gap |
+| Gallery hover | `--thumbnail-hover-scale` 1.04; `--thumbnail-hover-brightness` 1.05; `--shadow-thumbnail-hover` warm amber outer glow |
 | Controls / motion | Minimum 46px height; `--motion-fast: 220ms ease-out` |
 
 Legacy `--cream`, `--ink` and `--amber` aliases resolve to these tokens for the existing viewer and shared code. Headings use serif type; body text and controls use sans-serif. Keep body copy at readable sizes and line lengths. Panels may stretch across the background; paragraphs can retain a readable 72-character measure inside them.
 
 ## Components and layout
 
-- `assets/style.css`: shared page shell, logo/navigation, panels, typography, event cards, primary/secondary actions, social links and footers. Interior pages show the compact cream logo at upper left. The homepage retains its prominent wordmark and separate composition; its approved mobile header is retained.
+- `assets/style.css`: shared page shell, logo/navigation, panels, typography, event cards, primary/secondary actions, social links and footers. Every public header uses the same `.header-inner` grid, centered within a full-width bar and capped at 1360px. The desktop homepage reserves the identical logo column using `visibility: hidden`; never remove its space, recenter its links, or add a separate homepage navigation layout. `scrollbar-gutter: stable` reserves scrollbar space so long and short pages retain exactly the same navigation coordinates. The approved mobile header and reveal remain at the 700px breakpoint.
+- `assets/page-heading.js`: a single local, dependency-free outline-icon style in amber for About, Events, Music, Gallery, Contact and Follow headings. Static and managed headings use the same decorator, serif scale and spacing. The homepage keeps its approved prominent logo and separate composition.
 - `assets/site-content.css`: common managed text/music rendering and responsive photo grid. Do not duplicate these styles in individual pages.
-- `assets/gallery-viewer.css` / `.js`: contained 4:3 thumbnail crops, overflow-hidden pointer hover (1.04 scale, 1.05 brightness, amber border), visible focus and original-proportion modal images. The viewer retains its fixed side controls, count, captions, Escape/arrows/Home/End, focus restoration, scroll lock and swipes. No public photo categories or filtering UI.
+- `assets/gallery-viewer.css` / `.js`: rounded 3:2 thumbnail crops. The entire button scales to 1.04 while its image brightens to 1.05; its border turns amber and the shared soft amber shadow extends outside it. Only the image is cropped by the rounded button; keep ancestor/grid overflow visible and raise hovered/focused figures so the outer glow is not clipped or covered. The figure's grid box never scales or changes size. Keyboard focus has an explicit amber outline and glow. Disable scale and transitions for reduced motion. The original-proportion modal images, fixed side controls, count, captions, Escape/arrows/Home/End, focus restoration, scroll lock and swipes remain unchanged. No public photo categories or filtering UI.
 - `admin/style.css`: the same tokens applied to editor panels, forms, category controls, storage scans and native confirmation dialogs. `admin/confirm.js` centralizes new confirmations; permanent deletion requires the exact text `DELETE`.
 - Existing inline SVG icons remain local and dependency-free. Reuse their shapes/style rather than introducing an external icon/font service.
+
+The public panels and homepage event surface use 76% espresso tint, 12px blur, a bronze border, 24px corners and the shared restrained shadow. The approved photograph remains subtly recognizable beneath them. Primary and secondary text retain approximately 5.94:1 and 4.62:1 contrast even over a pure-white backdrop composited through this panel; the actual approved photo is darker. Do not darken the panels back to opaque black simply to create contrast.
 
 Mobile navigation continues to reveal links already in their final positions. Keep the stable `100lvh` photographic backdrop and approved navigation view transitions. Controls have visible keyboard focus and usable touch targets. Disable motion when `prefers-reduced-motion` is set; mobile usability must not depend on hover.
 
@@ -47,6 +54,6 @@ Gallery media URLs carry a cache-policy version so refreshed pages bypass legacy
 
 ## Validation and delivery
 
-Run `node scripts/check.mjs` (production JavaScript syntax and asset/import references), `node --test`, and `git diff --check`. Cloudflare serves `public` with build command `exit 0`; there is no generated build output. Review all public routes and manager interactions at desktop, tablet and mobile widths; test hover/focus, fullscreen viewing, reduced motion and keyboard controls. Use isolated local D1/R2 fixtures for destructive tests. Compare approved asset hashes and public data before/after deployment. Do not perform live data deletion as a verification step.
+Run `node scripts/check.mjs` (production JavaScript syntax and asset/import references), `node --test`, and `git diff --check`. Cloudflare serves `public` with build command `exit 0`; there is no generated build output. Review desktop, widescreen, ultrawide, tablet and mobile widths. Compare each navigation link's X/Y coordinates between home and interior pages, including pages that require scrollbars. Check whole-thumbnail hover size/glow, unchanged document grid positions, clipping and stacking, heading icons, fullscreen viewing, reduced motion and keyboard controls. Use isolated local D1/R2 fixtures for destructive tests. Compare approved asset hashes and public data before/after deployment. Do not perform live data deletion as a verification step.
 
 Keep Preview separate from production launch, DNS and domain changes. Existing environment-specific `EVENTS_DB`, `GALLERY_BUCKET` and `ADMIN_TOKEN` bindings remain in use. Authenticated access initializes the auxiliary cleanup/lease tables; a manual reference schema is available in `db/gallery-storage-schema.sql`.

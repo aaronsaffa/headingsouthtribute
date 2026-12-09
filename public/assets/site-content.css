@@ -6,7 +6,8 @@
 .managed-content button:hover { background: var(--color-accent-hover); }
 .managed-content :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
 .music-player { border: 0; width: 100%; height: 166px; margin-top: 16px; }
-.photo-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 24px; }
-.photo-preview-grid figure { min-width: 0; margin: 0; }
+.photo-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-thumbnail-min)), 1fr)); gap: 24px; overflow: visible; }
+.photo-preview-grid figure { position: relative; min-width: 0; width: 100%; max-width: var(--gallery-thumbnail-max); margin: 0; }
+.photo-preview-grid figure:hover, .photo-preview-grid figure:focus-within { z-index: 2; }
 .photo-preview-grid img { display: block; width: 100%; height: auto; }
 .photo-preview-grid figcaption { font-size: 14px; margin-top: 12px; color: var(--color-muted); }
