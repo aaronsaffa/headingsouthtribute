@@ -1,5 +1,5 @@
-import { validateGallery } from './gallery-core.js?v=20261208-gallery2';
-import { renderContent } from './content-render.js';
+import { validateGallery } from './gallery-core.js?v=20261209-design';
+import { renderContent } from './content-render.js?v=20261209-design';
 import { enhanceGallery } from './gallery-viewer.js';
 const target = document.querySelector('main .content');
 try {
@@ -9,7 +9,7 @@ try {
     if (gallery.publication) {
       const heading = document.createElement('h1'); heading.textContent = 'Gallery';
       const body = document.createElement('div'); body.className = 'managed-content';
-      renderContent(body, 'gallery', gallery); target.replaceChildren(heading, body);
+      renderContent(body, 'gallery', { ...gallery, emptyText: 'Photos coming soon.' }); target.replaceChildren(heading, body);
       target.classList.add('gallery-content'); enhanceGallery(body);
     }
   }

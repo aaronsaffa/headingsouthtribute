@@ -34,6 +34,6 @@ export function renderContent(target, section, content) {
       const figure = el('figure'); const img = el('img'); img.src = photo.src; img.alt = photo.alt;
       figure.append(img); if (photo.caption) figure.append(el('figcaption', photo.caption)); target.append(figure);
     }
-    if (!target.childElementCount) target.append(el('p', 'No visible photos in this draft.'));
+    if (!target.childElementCount) target.append(el('p', content.emptyText || 'No visible photos in this draft.'));
   }
 }

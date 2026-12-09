@@ -27,9 +27,15 @@ Published gallery photos open in a native modal viewer with a dimmed backdrop, f
 
 ## Integrity and recovery
 
-The server validates the whole batch before writing photos, including the still-WebP container and dimensions. Photos have content-hash IDs and use immutable R2 object paths. After successful uploads, one conditional D1 write publishes metadata; a competing edit is rejected rather than overwritten. Failed/conflicting batches can leave unused R2 objects, but do not replace the current gallery. Reload saved gallery before retrying if a response cannot be confirmed.
+The server validates the whole batch before writing photos, including the still-WebP container and dimensions. Photos have content-hash IDs and use immutable R2 object paths. After successful uploads, a conditional D1 batch publishes metadata and confirmed deletion intent together; a competing edit is rejected rather than overwritten. Failed/conflicting batches can leave unused R2 objects, but do not replace the current gallery. Reload saved gallery before retrying if a response cannot be confirmed.
 
-The manager never permanently deletes objects. Removing/hiding photos takes them out of the public gallery listing; previously shared direct image URLs can remain accessible. Hidden photos are not private storage. Browser drafts are separate from the published gallery and can be lost when browser data is cleared.
+Removing a saved photo from the draft does not immediately delete its file. Publish requires a styled confirmation and the exact text DELETE before permanent removal. Replace photo retains the caption, description, category and visibility; its upload and the manifest save complete before the previous object is deleted. Failed R2 deletions remain in gallery_cleanup for explicit retry. Hidden photos stay stored and referenced; hiding is not private storage. Browser drafts are separate and can be lost when browser data is cleared.
+
+Gallery storage maintenance previews recognized, unreferenced gallery/<64 hex>.webp objects with filenames, sizes and upload dates. Administrators can select files or finish the paginated scan and delete all confirmed orphans. Every destructive action is authenticated, confirmed and rechecked against the saved gallery, schedule links, and all content versions under the shared renewable lease. Unknown objects and other storage paths are never eligible. Existing files are not deleted just by deploying this feature or running a scan. The current pipeline has one optimized file per photo, with no separate thumbnail variants.
+
+Optional categories live in the version-1 gallery JSON. Legacy records default to uncategorized; older clients preserve saved assignments. Category metadata and internal object keys are omitted from public responses. Category removal keeps images intact.
+
+New media responses require HTTP revalidation, and matching Cache API entries are deleted where applicable. Copies already downloaded or cached under the earlier year-long policy cannot be remotely recalled. See ../DESIGN_SYSTEM.md for the complete storage and UI contracts.
 
 ## Final environment verification
 

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Site Manager | Heading South</title>
-  <link rel="stylesheet" href="/admin/style.css">
-  <script type="module" src="/admin/admin.js?v=20261208-gallery2"></script>
+  <link rel="stylesheet" href="/admin/style.css?v=20261209-design">
+  <script type="module" src="/admin/admin.js?v=20261209-design"></script>
 </head>
 <body>
   <main>
-    <header><a href="/">HEADING SOUTH</a><span>BACKSTAGE</span></header>
+    <header><a href="/" aria-label="Heading South home"><img src="/assets/heading-south-logo-cream.svg" alt="Heading South" width="576" height="75"></a><span>BACKSTAGE</span></header>
     <p class="eyebrow">THE BAND. THE SHOWS. THE STORY.</p>
     <h1>Site manager</h1>
     <p class="intro">Your corner of the internet, kept up to date. Manage the schedule, share new music, and tell your story.</p>
@@ -55,12 +55,25 @@
       <div id="gallery-panel" class="manager-panel" hidden>
         <div class="section-heading"><div><p class="eyebrow">MOMENTS FROM THE ROAD</p><h2>Your gallery</h2></div><span id="gallery-count" class="badge">0 photos</span></div>
         <p id="gallery-notice" class="notice">Arrange your photos, optionally add captions or descriptions, then publish the batch. Visitors see the updated gallery the next time they load the page.</p>
+        <div id="gallery-editor"><details id="gallery-category-manager" class="category-manager">
+          <summary>Photo categories <span id="category-count"></span></summary>
+          <p class="hint">Optional organization for the manager only. Categories are saved with the gallery and never shown to visitors. Removing a category leaves its photos uncategorized.</p>
+          <div id="category-list"></div>
+          <div class="category-create"><label for="category-name">New category<input id="category-name" maxlength="60" placeholder="Category name"></label><button id="category-add" class="secondary" type="button">Add category</button></div>
+        </details>
         <label class="upload-zone" for="gallery-files"><strong>Add your photos</strong><span>Choose multiple JPG, PNG, or WebP images · up to 12 MB each</span><input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
         <div id="gallery-list" class="gallery-list"></div>
         <div id="gallery-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true">▧</span><h3>Make room for the memories.</h3><p>Band photos, moments backstage, nights on stage. Add the photos you want people to see.</p></div>
         <div class="actions"><button id="gallery-save" type="button">Save browser draft</button><button id="gallery-preview" class="secondary" type="button">Preview gallery</button><button id="gallery-publish" type="button" disabled>Publish gallery</button><button id="gallery-reload" class="secondary" type="button">Reload saved gallery</button><button id="gallery-check" class="secondary" type="button" hidden>Check publication</button></div>
         <p id="gallery-status" class="content-state" data-state="gallery" role="status">Sign in or explore preview to begin.</p>
-        <p class="hint">Browser drafts stay on this device. Publish up to 10 new photos at a time, with up to 100 in the gallery. Keep your original photos separately. Removing a photo from the gallery does not erase the stored file.</p>
+        <p class="hint">Browser drafts stay on this device. Publish up to 10 new photos at a time, with up to 100 in the gallery. Keep your original photos separately. Removed photos are permanently deleted from storage only after you confirm and publish. Hidden photos stay in storage.</p></div>
+        <details class="storage-manager"><summary>Gallery storage maintenance</summary>
+          <p class="hint">Preview recognized gallery files that are no longer referenced by the saved gallery. Scanning never deletes files. Unknown paths and files from other features are excluded. Unsaved browser drafts are not database references; publish or save your work before maintenance.</p>
+          <div class="actions"><button id="storage-scan" type="button" class="secondary">Scan storage</button><button id="storage-more" type="button" class="secondary" hidden>Load more results</button></div>
+          <div id="storage-files"></div>
+          <div class="actions"><button id="storage-delete-selected" type="button" class="secondary" disabled>Delete selected files</button><button id="storage-delete-all" type="button" class="secondary" disabled>Delete all confirmed orphans</button><button id="storage-retry" type="button" class="secondary" hidden>Retry confirmed deletions</button></div>
+          <p id="storage-status" class="content-state" role="status">Sign in to inspect gallery storage.</p>
+        </details>
       </div>
       <div id="music-panel" class="manager-panel" hidden>
         <div class="section-heading"><div><p class="eyebrow">TURN IT UP</p><h2>Your music</h2></div><button id="music-add" class="secondary" type="button">+ Add music</button></div>

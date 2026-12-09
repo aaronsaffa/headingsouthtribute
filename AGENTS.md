@@ -11,14 +11,27 @@
 ## Content and design
 
 - Band: Heading South. Tribute artist: Zach Bryan.
-- The client's immediate request is a placeholder using the supplied photograph and the copy: "Heading South: A Tribute to Zach Bryan" and "COMING IN 2027".
+- Historical placeholder brief (superseded by the approved concept): the supplied photograph and the copy "Heading South: A Tribute to Zach Bryan" and "COMING IN 2027". Do not restore retired copy or assets without a new request.
 - Source image: `HeadingSouth_Background.jpg`, supplied by the client as public domain. Original source and public-domain statement are recorded in `docs/IMAGE-SOURCE.md`.
 - Supplied Instagram: https://www.instagram.com/headingsouthtribute/
-- Approved first-page scope: a polished coming-soon page with the client's requested wording, an Instagram link, and the Long Beach, CA debut on February 20, 2027. Do not include booking contact information or invent a venue, tickets, or show time.
+- The original first-page scope was a coming-soon page, Instagram link, and Long Beach, CA debut on February 20, 2027. Subsequent approved content and manager publications supersede that placeholder. Never invent a venue, tickets, show time, or booking contact.
 - The eventual site's goals are bookings and show promotion. Confirm actual needs for shows, videos, biography, photos, and contact details before adding those sections.
 - Never invent business claims, testimonials, show dates, venues, ticket links, booking contacts, media, or artist endorsements.
-- Proposed visual direction, pending client review: sunset photography, warm ivory type, and restrained Americana concert-poster typography. Do not present a text treatment as a supplied band logo.
+- Approved direction: cinematic, understated modern Americana. Preserve the approved logo and background; do not recreate, reinterpret, replace, or edit either without explicit approval.
 - Build responsive layouts with readable contrast, semantic HTML, keyboard access, visible focus states, and reduced-motion support where applicable.
+
+## Enduring design and implementation standards
+
+- Follow [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Reuse `public/assets/design-tokens.css` and existing shared components; extend them rather than adding competing page-specific styles or unnecessary dependencies.
+- Use serif display headings and readable sans-serif body text, navigation, labels, and controls. Keep consistent colors, type hierarchy, spacing, borders, radii, and interaction states.
+- Prioritize content, usability, contrast, and keyboard/touch access over decorative background visibility. Interior panels are centered and responsive; never constrain content to the left just to expose the roadside sign.
+- Interior navigation uses a compact approved logo linking home and a restrained amber active underline. Keep the homepage cinematic and minimal, with its prominent approved logo and no additional desktop navigation logo. Preserve the approved mobile header and animated reveal.
+- Current approved assets are `public/assets/heading-south-logo.svg`, its existing cream version, and `public/assets/road-golden-orange.webp`. Preserve exact logo geometry/proportions and the background. Any separately approved future background edit must keep the sun out of frame and illumination coming from the right (west).
+- Gallery thumbnails use a responsive grid, consistent aspect ratios and rounded borders. Use pointer cursors, contained 1.04 scale / 1.05 brightness hover, amber border/focus, 220 ms ease-out and reduced-motion support. Preserve original proportions in the existing fullscreen viewer, stationary arrows, keyboard controls and touch swipes. Do not add public categories, filters, albums or layout toggles without a new request.
+- Categories are optional, admin-only metadata. Keep version-1 gallery records backward compatible. Removing a category leaves its images intact and uncategorized; public responses omit category metadata.
+- Keep show/content/gallery functionality, private notes, exports, publication revisions, authentication, D1 and R2 integrations intact. Never seed invented public content or persist credentials in browser drafts/source control.
+- Permanent gallery deletion requires explicit confirmation, stored canonical object keys, server-side authentication, and reference checks. Preserve hidden/referenced files. Commit replacement uploads and metadata before deleting old objects. Use the shared lease and durable cleanup queue; surface failures for retry. Orphan scans never delete; only recognized `gallery/<64 hex>.webp` objects may be selected for confirmed cleanup. Never delete unrecognized paths or other features' files.
+- Review all public pages and manager workflows at desktop, tablet and mobile sizes. Check gallery hover/viewer, keyboard focus, reduced motion and existing data preservation; run `node scripts/check.mjs` and `node --test`. Report actual-phone, authenticated-hosted and caching verification limits honestly.
 
 ## Preview and launch
 
