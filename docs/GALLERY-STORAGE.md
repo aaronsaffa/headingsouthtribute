@@ -21,6 +21,10 @@ Sign in at `/admin/`, choose Gallery, and select photos. Captions and image desc
 
 Source files may be JPG, PNG, or WebP up to 12 MB. The browser converts them to WebP at most 1920 pixels wide/tall. Upload limits are 2 MB per optimized photo, 10 new photos and 12 MB total per batch, and 100 photos per gallery. Keep originals separately. Original filenames, EXIF/XMP metadata and application-specific chunks are not stored. Embedded color profiles are accepted and retained so still photos render correctly. The server strips descriptive metadata before hashing and storing each image, without recompressing its pixels; animation is rejected.
 
+## Public photo viewer
+
+Published gallery photos open in a native modal viewer with a dimmed backdrop, fixed side arrows, a photo count and optional captions. Photos fit the viewport without cropping. Visitors can use the arrow controls, Left/Right keys, Home/End, or horizontal touch swipes; navigation wraps between the first and last photos. Escape, the close button or the surrounding backdrop closes the viewer and restores focus to the selected thumbnail. Background scrolling is locked while open, and reduced-motion preferences are respected. A single-photo gallery hides the side arrows.
+
 ## Integrity and recovery
 
 The server validates the whole batch before writing photos, including the still-WebP container and dimensions. Photos have content-hash IDs and use immutable R2 object paths. After successful uploads, one conditional D1 write publishes metadata; a competing edit is rejected rather than overwritten. Failed/conflicting batches can leave unused R2 objects, but do not replace the current gallery. Reload saved gallery before retrying if a response cannot be confirmed.

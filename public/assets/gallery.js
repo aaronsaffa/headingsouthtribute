@@ -1,5 +1,6 @@
 import { validateGallery } from './gallery-core.js?v=20261208-gallery2';
 import { renderContent } from './content-render.js';
+import { enhanceGallery } from './gallery-viewer.js';
 const target = document.querySelector('main .content');
 try {
   const response = await fetch('/api/gallery', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
@@ -9,6 +10,7 @@ try {
       const heading = document.createElement('h1'); heading.textContent = 'Gallery';
       const body = document.createElement('div'); body.className = 'managed-content';
       renderContent(body, 'gallery', gallery); target.replaceChildren(heading, body);
+      target.classList.add('gallery-content'); enhanceGallery(body);
     }
   }
 } catch { /* Keep the existing page if its gallery manifest cannot be loaded. */ }
