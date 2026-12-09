@@ -13,6 +13,17 @@ function webp(width = 1, height = 1) {
   const bytes = Buffer.alloc(30); bytes.write('RIFF'); bytes.writeUInt32LE(22, 4); bytes.write('WEBP', 8); bytes.write('VP8 ', 12); bytes.writeUInt32LE(10, 16);
   bytes.set([0, 0, 0, 0x9d, 1, 0x2a], 20); bytes.writeUInt16LE(width, 26); bytes.writeUInt16LE(height, 28); return bytes;
 }
+function chunk(type, payload) {
+  const result = Buffer.alloc(8 + payload.length + payload.length % 2);
+  result.write(type); result.writeUInt32LE(payload.length, 4); result.set(payload, 8); return result;
+}
+function extendedWebp({ flags = 0x20, before = [], after = [], base = webp() } = {}) {
+  const header = Buffer.alloc(10); header[0] = flags;
+  header.writeUIntLE((base.readUInt16LE(26) & 0x3fff) - 1, 4, 3);
+  header.writeUIntLE((base.readUInt16LE(28) & 0x3fff) - 1, 7, 3);
+  const result = Buffer.concat([base.subarray(0, 12), chunk('VP8X', header), ...before, base.subarray(12), ...after]);
+  result.writeUInt32LE(result.length - 8, 4); return result;
+}
 function fixture() {
   const sqlite = new DatabaseSync(':memory:');
   const objects = new Map();
@@ -94,6 +105,50 @@ test('invalid batches are rejected before storage writes', async () => {
     const malformed = batch(); malformed.set('revision', 'not-a-revision');
     assert.equal((await f.request({ method: 'POST', body: malformed })).status, 400);
     assert.equal(f.objects.size, 0);
+  } finally { f.sqlite.close(); }
+});
+
+test('still photos with color profiles publish; descriptive metadata is stripped before hashing and storage', async () => {
+  const f = fixture();
+  try {
+    const base = readFileSync(new URL('../public/assets/road-west-light.webp', import.meta.url));
+    const profile = chunk('ICCP', Buffer.from('fixture color profile'));
+    const expected = extendedWebp({ base, before: [profile] });
+    const bytes = extendedWebp({ base, flags: 0x2c, before: [profile], after: [
+      chunk('EXIF', Buffer.from('fixture private camera metadata')),
+      chunk('XMP ', Buffer.from('fixture descriptive metadata')),
+      chunk('TEST', Buffer.from('fixture application metadata'))
+    ] });
+    const saved = await f.request({ method: 'POST', body: batch(0, { bytes, alt: '', caption: '' }) });
+    assert.equal(saved.status, 200, JSON.stringify(saved.data));
+    const photo = saved.data.gallery.photos[0];
+    const stored = f.objects.get(`gallery/${photo.id}.webp`).bytes;
+    assert.deepEqual(Buffer.from(stored), expected, 'Keep the profile and encoded pixels; drop descriptive metadata');
+    assert.deepEqual(validateWebp(stored), stored, 'Normalization is stable when a saved photo is reused');
+    const hash = Buffer.from(await crypto.subtle.digest('SHA-256', expected)).toString('hex');
+    assert.equal(photo.id, hash);
+    assert.equal((await f.request({ admin: true })).data.gallery.photos[0].id, hash);
+    assert.equal((await f.request({ token: '' })).data.gallery.photos[0].id, hash);
+  } finally { f.sqlite.close(); }
+});
+
+test('animation, incomplete chunks and oversized extended images remain blocked before storage writes', async () => {
+  const f = fixture();
+  try {
+    const incomplete = extendedWebp({ flags: 0, after: [chunk('EXIF', Buffer.from('fixture'))] });
+    incomplete.writeUInt32LE(1000, incomplete.length - 12);
+    for (const bytes of [
+      extendedWebp({ flags: 0x02 }),
+      extendedWebp({ flags: 0, after: [chunk('ANIM', Buffer.alloc(6))] }),
+      extendedWebp({ flags: 0, after: [chunk('ANMF', Buffer.alloc(16))] }),
+      extendedWebp({ flags: 0, base: webp(3000, 1) }),
+      extendedWebp({ flags: 0, after: [webp().subarray(12)] }),
+      incomplete
+    ]) {
+      const result = await f.request({ method: 'POST', body: batch(0, { bytes }) });
+      assert.equal(result.status, 400, JSON.stringify(result.data));
+      assert.equal(f.objects.size, 0);
+    }
   } finally { f.sqlite.close(); }
 });
 

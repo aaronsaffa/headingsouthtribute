@@ -19,7 +19,7 @@ Redeploy after adding bindings. Pages settings remain framework None, build `exi
 
 Sign in at `/admin/`, choose Gallery, and select photos. Captions and image descriptions are optional. Reorder and hide photos as needed. Save browser draft retains edits on this device; Preview shows the draft without publishing. Publish gallery also attempts to retain a browser draft before uploading, then saves the photo batch and updates the gallery for visitors on their next page load, without rebuilding the site. The manager checks the public response before showing that the gallery is live. If publishing fails, the error appears beside the gallery buttons; keep the draft instead of reloading the saved gallery, which replaces it.
 
-Source files may be JPG, PNG, or WebP up to 12 MB. The browser converts them to WebP at most 1920 pixels wide/tall. Upload limits are 2 MB per optimized photo, 10 new photos and 12 MB total per batch, and 100 photos per gallery. Keep originals separately. Original filenames and embedded image metadata are not stored.
+Source files may be JPG, PNG, or WebP up to 12 MB. The browser converts them to WebP at most 1920 pixels wide/tall. Upload limits are 2 MB per optimized photo, 10 new photos and 12 MB total per batch, and 100 photos per gallery. Keep originals separately. Original filenames, EXIF/XMP metadata and application-specific chunks are not stored. Embedded color profiles are accepted and retained so still photos render correctly. The server strips descriptive metadata before hashing and storing each image, without recompressing its pixels; animation is rejected.
 
 ## Integrity and recovery
 

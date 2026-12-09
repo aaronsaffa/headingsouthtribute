@@ -27,7 +27,7 @@ export async function publishGallery({ db, bucket, revision, metadata, files }) 
       if (file.size > 2 * 1024 * 1024) throw new GalleryError('Each optimized photo must be under 2 MB.');
       total += file.size;
       if (total > 12 * 1024 * 1024) throw new GalleryError('Publish a smaller batch, up to 12 MB of optimized photos.');
-      const bytes = new Uint8Array(await file.arrayBuffer()); validateWebp(bytes);
+      const bytes = validateWebp(new Uint8Array(await file.arrayBuffer()));
       id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(byte => byte.toString(16).padStart(2, '0')).join('');
       assets.set(id, bytes);
     } else if (!known.has(id)) throw new GalleryError('A saved photo is missing. Reload the gallery before publishing.');
