@@ -1,4 +1,6 @@
 import { validateEvents, validateVenues, seedVenues, decodeSchedule } from '../../public/assets/events-core.js';
+import { withGalleryLock } from '../lib/gallery-storage.js';
+import { GalleryError } from '../lib/gallery-error.js';
 
 // Allowlist public fields so future private fields cannot leak through the API.
 function publicEvent({ date, venue, city, notes, map_url, tickets_url, status }) {
@@ -62,10 +64,11 @@ export async function onRequest({ request, env }) {
     const statement = body.revision === 0
       ? env.EVENTS_DB.prepare('INSERT OR IGNORE INTO schedule (id, events, revision) VALUES (1, ?, 1)').bind(payload)
       : env.EVENTS_DB.prepare('UPDATE schedule SET events = ?, revision = revision + 1 WHERE id = 1 AND revision = ?').bind(payload, body.revision);
-    const result = await statement.run();
+    const result = await withGalleryLock(env.EVENTS_DB, () => statement.run());
     if (!result.meta.changes) return json({ error: 'Someone else updated the schedule. Reload before saving again.' }, 409);
     return json({ revision: body.revision + 1 });
   } catch (error) {
+    if (error instanceof GalleryError) return json({ error: error.message }, error.status);
     console.error('Event storage failed:', error.message);
     return json({ error: 'Event storage is unavailable. Check the database binding and schema.' }, 503);
   }

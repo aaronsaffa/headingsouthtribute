@@ -1,5 +1,7 @@
 import { SECTIONS, validateContent, publicContent } from '../../public/assets/content-core.js';
 import { authorized } from '../lib/auth.js';
+import { withGalleryLock } from '../lib/gallery-storage.js';
+import { GalleryError } from '../lib/gallery-error.js';
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
 export async function onRequest({ request, env }) {
@@ -41,12 +43,14 @@ export async function onRequest({ request, env }) {
     const published = action === 'save' ? current?.published ?? null : draft;
     // Keep the prior live version, including the original blank page, for one-step recovery.
     const previous = action === 'save' ? current?.previous ?? null : current?.published ?? JSON.stringify(null);
-    const result = revision === 0
-      ? await env.EVENTS_DB.prepare('INSERT OR IGNORE INTO site_content (section, draft, published, previous, revision) VALUES (?, ?, ?, ?, 1)').bind(section, draft, published, previous).run()
-      : await env.EVENTS_DB.prepare('UPDATE site_content SET draft = ?, published = ?, previous = ?, revision = revision + 1 WHERE section = ? AND revision = ?').bind(draft, published, previous, section, revision).run();
+    const statement = revision === 0
+      ? env.EVENTS_DB.prepare('INSERT OR IGNORE INTO site_content (section, draft, published, previous, revision) VALUES (?, ?, ?, ?, 1)').bind(section, draft, published, previous)
+      : env.EVENTS_DB.prepare('UPDATE site_content SET draft = ?, published = ?, previous = ?, revision = revision + 1 WHERE section = ? AND revision = ?').bind(draft, published, previous, section, revision);
+    const result = await withGalleryLock(env.EVENTS_DB, () => statement.run());
     if (!result.meta.changes) return json({ error: 'This section changed. Reload before saving again.' }, 409);
     return json({ revision: revision + 1 });
-  } catch {
+  } catch (error) {
+    if (error instanceof GalleryError) return json({ error: error.message }, error.status);
     return json({ error: 'Content storage is unavailable. Apply db/content-schema.sql to this environment; the show manager is unaffected.' }, 503);
   }
 }

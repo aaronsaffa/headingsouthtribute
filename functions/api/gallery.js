@@ -1,5 +1,6 @@
 import { authorized } from '../lib/auth.js';
 import { galleryConfigured, GALLERY_SCHEMA, readGallery, publishGallery, GalleryError } from '../lib/gallery-store.js';
+import { ensureStorage, pendingCleanup } from '../lib/gallery-storage.js';
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const LIMIT = 13 * 1024 * 1024;
 async function limitedBody(request) {
@@ -23,10 +24,13 @@ export async function onRequest({ request, env }) {
     ? admin ? json({ configured: false, message: 'Connect this environment’s GALLERY_BUCKET R2 binding to enable gallery publishing. Browser drafts and previews are available.' }) : json({ error: 'Gallery storage is not connected.' }, 503)
     : json({ error: 'Gallery publishing is not connected to R2 yet.' }, 503);
   try {
-    if (admin) await env.EVENTS_DB.prepare(GALLERY_SCHEMA).run();
+    if (admin) { await env.EVENTS_DB.prepare(GALLERY_SCHEMA).run(); await ensureStorage(env.EVENTS_DB); }
     if (request.method === 'GET') {
       const { revision, gallery } = await readGallery(env.EVENTS_DB);
-      return json(admin ? { configured: true, revision, gallery } : { gallery: { ...gallery, photos: gallery.photos.filter(photo => photo.visible) } });
+      return json(admin ? { configured: true, revision, gallery, pendingCleanup: await pendingCleanup(env.EVENTS_DB) } : { gallery: {
+        version: gallery.version, publication: gallery.publication,
+        photos: gallery.photos.filter(photo => photo.visible).map(({ categoryId, objectKey, ...photo }) => photo)
+      } });
     }
     const origin = request.headers.get('Origin');
     if (origin && origin !== new URL(request.url).origin) return json({ error: 'Origin not allowed.' }, 403);
@@ -37,13 +41,15 @@ export async function onRequest({ request, env }) {
     try { metadata = JSON.parse(form.get('metadata')); } catch { throw new GalleryError('The gallery details are not valid.'); }
     const files = new Map();
     for (const [name, value] of form) {
-      if (['metadata', 'revision'].includes(name)) { if (form.getAll(name).length !== 1 || typeof value !== 'string') throw new GalleryError('Send one set of gallery details.'); continue; }
+      if (['metadata', 'revision', 'deleteRemoved', 'deletionConfirmation'].includes(name)) { if (form.getAll(name).length !== 1 || typeof value !== 'string') throw new GalleryError('Send one set of gallery details.'); continue; }
       if (!/^photo-\d{1,3}$/.test(name) || files.has(name) || typeof value === 'string') throw new GalleryError('The upload contains unexpected files.');
       files.set(name, value);
     }
     const rawRevision = form.get('revision');
     if (typeof rawRevision !== 'string' || !/^\d+$/.test(rawRevision)) throw new GalleryError('Reload the saved gallery before publishing.');
-    const result = await publishGallery({ db: env.EVENTS_DB, bucket: env.GALLERY_BUCKET, revision: Number(rawRevision), metadata, files });
+    const deleteRemoved = form.get('deleteRemoved') === '1';
+    if (deleteRemoved && form.get('deletionConfirmation') !== 'DELETE') throw new GalleryError('Confirm permanent photo deletion before publishing.');
+    const result = await publishGallery({ db: env.EVENTS_DB, bucket: env.GALLERY_BUCKET, revision: Number(rawRevision), metadata, files, deleteRemoved, origin: new URL(request.url).origin });
     return json(result);
   } catch (error) {
     if (error instanceof GalleryError) return json({ error: error.message }, error.status);

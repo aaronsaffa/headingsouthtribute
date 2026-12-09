@@ -6,7 +6,7 @@ export async function onRequest({ request, env, params }) {
     const key = `gallery/${params.id}`;
     const object = request.method === 'HEAD' ? await env.GALLERY_BUCKET.head(key) : await env.GALLERY_BUCKET.get(key);
     if (!object) return new Response('Not found.', { status: 404 });
-    const headers = { 'Content-Type': 'image/webp', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=31536000, immutable', ETag: object.httpEtag };
+    const headers = { 'Content-Type': 'image/webp', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=0, must-revalidate', ETag: object.httpEtag };
     if (request.headers.get('If-None-Match') === object.httpEtag) return new Response(null, { status: 304, headers });
     return new Response(request.method === 'HEAD' ? null : object.body, { headers });
   } catch { return new Response('Photo storage is unavailable.', { status: 503 }); }
