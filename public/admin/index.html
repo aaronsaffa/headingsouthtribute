@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Site Manager | Heading South</title>
-  <link rel="stylesheet" href="/admin/style.css?v=20261209-reference">
-  <script type="module" src="/admin/admin.js?v=20261209-design2"></script>
+  <link rel="stylesheet" href="/admin/style.css?v=20261209-no-explore">
+  <script type="module" src="/admin/admin.js?v=20261209-no-explore"></script>
 </head>
 <body>
   <main>
@@ -20,7 +20,6 @@
         <div class="login-row"><input id="key" type="password" autocomplete="current-password" required><button>Sign in</button></div>
         <p class="hint">Use the private key set up for this site. Your key stays in memory and is cleared when you reload or sign out.</p>
       </form>
-      <div class="preview-entry"><button id="explore" type="button" class="secondary">Explore preview</button><p class="hint">Try Gallery, Music, and Site Details without signing in. Preview drafts stay in this browser and never change the website.</p></div>
     </section>
     <p id="message" role="status" aria-live="polite"></p>
     <section id="manager" hidden>
@@ -65,7 +64,7 @@
         <div id="gallery-list" class="gallery-list"></div>
         <div id="gallery-empty" class="empty-state"><span class="empty-symbol" aria-hidden="true">▧</span><h3>Make room for the memories.</h3><p>Band photos, moments backstage, nights on stage. Add the photos you want people to see.</p></div>
         <div class="actions"><button id="gallery-save" type="button">Save browser draft</button><button id="gallery-preview" class="secondary" type="button">Preview gallery</button><button id="gallery-publish" type="button" disabled>Publish gallery</button><button id="gallery-reload" class="secondary" type="button">Reload saved gallery</button><button id="gallery-check" class="secondary" type="button" hidden>Check publication</button></div>
-        <p id="gallery-status" class="content-state" data-state="gallery" role="status">Sign in or explore preview to begin.</p>
+        <p id="gallery-status" class="content-state" data-state="gallery" role="status">Sign in to begin.</p>
         <p class="hint">Browser drafts stay on this device. Publish up to 10 new photos at a time, with up to 100 in the gallery. Keep your original photos separately. Removed photos are permanently deleted from storage only after you confirm and publish. Hidden photos stay in storage.</p></div>
         <details class="storage-manager"><summary>Gallery storage maintenance</summary>
           <p class="hint">Preview recognized gallery files that are no longer referenced by the saved gallery. Scanning never deletes files. Unknown paths and files from other features are excluded. Unsaved browser drafts are not database references; publish or save your work before maintenance.</p>

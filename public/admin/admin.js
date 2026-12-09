@@ -1,7 +1,7 @@
 import { STATUSES, todayInZone, validateEvents, validateVenues, seedVenues, venueKey } from '../assets/events-core.js';
 
 import { pastShowsCsv } from './archive.js';
-import { initContentManager } from './content-manager.js?v=20261209-design2';
+import { initContentManager } from './content-manager.js?v=20261209-no-explore';
 
 const $ = id => document.getElementById(id);
 let key = '', revision = 0, dirty = false, busy = false, venues = [], savedEvents = [];

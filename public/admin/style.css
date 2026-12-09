@@ -56,8 +56,6 @@ summary { cursor: pointer; color: var(--color-text); font-weight: 600; min-heigh
 .section-heading h2 { margin: 8px 0; }
 .section-heading .eyebrow, .manager-panel > .eyebrow { margin-top: 0; }
 .notice { border-left: 3px solid var(--color-accent); background: var(--color-bg); padding: 16px 20px; color: var(--color-text); font-size: 14px; line-height: 1.7; }
-.preview-entry { border-top: 1px solid var(--color-border); margin-top: 24px; padding-top: 24px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
-.preview-entry p { flex: 1; min-width: min(200px, 100%); margin: 0; }
 .upload-zone { border: 1px dashed var(--color-border-strong); border-radius: var(--radius-card); text-align: center; padding: 32px; margin-top: 24px; background: var(--color-bg); cursor: pointer; }
 .upload-zone strong { font: normal 26px var(--font-display); display: block; }
 .upload-zone span { display: block; margin: 12px 0 24px; color: var(--color-muted); font-weight: 400; }

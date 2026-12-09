@@ -56,7 +56,7 @@ export function initContentManager({ getKey }) {
   }
   async function api(method = 'GET', body) {
     const response = await fetch('/api/content?admin=1', { method, cache: 'no-store', signal: AbortSignal.timeout(15000), headers: { Authorization: `Bearer ${getKey()}`, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
-    const result = await response.json().catch(() => ({ error: 'Content storage is not available here. Use Explore preview to try the editors locally.' }));
+    const result = await response.json().catch(() => ({ error: 'Content storage is not available. Please try again.' }));
     if (!response.ok) throw new Error(result.error || 'Could not connect to content storage.');
     return result;
   }
@@ -294,7 +294,7 @@ export function initContentManager({ getKey }) {
   }
   for (const section of sections) {
     const area = document.querySelector(`[data-content-actions="${section}"]`);
-    const state = node('p', 'Sign in or explore preview to begin.', 'content-state'); state.dataset.state = section; state.setAttribute('role', 'status');
+    const state = node('p', 'Sign in to begin.', 'content-state'); state.dataset.state = section; state.setAttribute('role', 'status');
     const actions = node('div', null, 'actions');
     for (const [actionName, label] of [['save', 'Save draft'], ['preview', 'Preview'], ['publish', 'Publish'], ['reload', 'Reload saved'], ['restore', 'Restore previous']]) {
       const b = button(label, () => action(section, actionName));
@@ -402,10 +402,6 @@ export function initContentManager({ getKey }) {
     if (generation !== session) return;
     working = false; fillDetails(); renderMusic(); renderGallery(); setButtons();
   }
-  $('explore').addEventListener('click', async () => {
-    $('login-panel').hidden = true; $('manager').hidden = false;
-    say('Browser preview. Nothing you do here changes the website.'); await open(true);
-  });
   return {
     open,
     refresh: setButtons,
