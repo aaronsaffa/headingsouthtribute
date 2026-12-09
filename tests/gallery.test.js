@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/gallery.js';
 import { onRequest as mediaRequest } from '../functions/media/gallery/[id].js';
@@ -35,9 +36,9 @@ function fixture() {
   };
   return { sqlite, db, bucket, objects, env, request };
 }
-function batch(revision = 0, { visible = true, bytes = webp(), alt = 'Fixture image', id = '', file = 'photo-0' } = {}) {
+function batch(revision = 0, { visible = true, bytes = webp(), alt = 'Fixture image', caption = 'Fixture caption', id = '', file = 'photo-0' } = {}) {
   const form = new FormData(); form.set('revision', String(revision));
-  form.set('metadata', JSON.stringify({ version: 1, publication: '', photos: [{ id, file, visible, alt, caption: 'Fixture caption' }] }));
+  form.set('metadata', JSON.stringify({ version: 1, publication: '', photos: [{ id, file, visible, alt, caption }] }));
   if (file) form.set(file, new Blob([bytes], { type: 'image/webp' }), 'fixture.webp');
   return form;
 }
@@ -82,7 +83,7 @@ test('R2 publication is live after a single metadata commit; hidden metadata sta
 test('invalid batches are rejected before storage writes', async () => {
   const f = fixture();
   try {
-    for (const options of [{ bytes: Buffer.from('<svg onload="alert(1)">') }, { bytes: webp(3000, 1) }, { alt: '' }, { bytes: Buffer.alloc(2 * 1024 * 1024 + 1) }]) {
+    for (const options of [{ bytes: Buffer.from('<svg onload="alert(1)">') }, { bytes: webp(3000, 1) }, { bytes: Buffer.alloc(2 * 1024 * 1024 + 1) }]) {
       assert.equal((await f.request({ method: 'POST', body: batch(0, options) })).status, 400);
       assert.equal(f.objects.size, 0);
     }
@@ -127,5 +128,23 @@ test('media route restricts object paths and returns WebP headers, ETags, and HE
     assert.equal((await get('../private')).status, 404); assert.equal((await get('b'.repeat(64) + '.webp')).status, 404);
     assert.equal((await get(id, { method: 'POST' })).status, 405);
     assert.throws(() => validateWebp(Buffer.from('not a photo')));
+  } finally { f.sqlite.close(); }
+});
+
+
+test('visible photos can publish without descriptions and survive an authenticated reload', async () => {
+  const f = fixture();
+  try {
+    const bytes = readFileSync(new URL('../public/assets/road-west-light.webp', import.meta.url));
+    const saved = await f.request({ method: 'POST', body: batch(0, { alt: '', caption: '', bytes }) });
+    assert.equal(saved.status, 200, JSON.stringify(saved.data));
+    const reloaded = await f.request({ admin: true });
+    assert.equal(reloaded.data.gallery.photos.length, 1);
+    assert.equal(reloaded.data.gallery.photos[0].alt, '');
+    assert.equal(reloaded.data.gallery.photos[0].caption, '');
+    assert.equal((await f.request({ token: '' })).data.gallery.photos.length, 1);
+    const image = await mediaRequest({ env: f.env, params: { id: saved.data.gallery.photos[0].id + '.webp' }, request: new Request('https://test.local' + saved.data.gallery.photos[0].src) });
+    assert.equal(image.status, 200);
+    assert.deepEqual(Buffer.from(await image.arrayBuffer()), bytes);
   } finally { f.sqlite.close(); }
 });

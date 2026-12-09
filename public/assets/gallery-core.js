@@ -10,7 +10,6 @@ export function validateGallery(value, { allowFiles = false } = {}) {
     if (photo.id && ids.has(photo.id)) throw new Error('Use each photo only once in the gallery.');
     if (photo.id) ids.add(photo.id);
     if (typeof photo.caption !== 'string' || photo.caption.length > 500 || typeof photo.alt !== 'string' || photo.alt.length > 500 || typeof photo.visible !== 'boolean') throw new Error('Use captions and image descriptions of up to 500 characters.');
-    if (photo.visible && !photo.alt.trim()) throw new Error('Add an image description for each visible photo.');
     if (allowFiles && photo.file !== null && !/^photo-\d{1,3}$/.test(photo.file)) throw new Error('Choose the photos again before publishing.');
     return { id: photo.id, caption: photo.caption.trim(), alt: photo.alt.trim(), visible: photo.visible, ...(allowFiles ? { file: photo.file } : {}), ...(photo.id ? { src: photoSource(photo.id) } : {}) };
   });

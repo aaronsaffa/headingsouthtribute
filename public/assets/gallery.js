@@ -1,4 +1,4 @@
-import { validateGallery } from './gallery-core.js';
+import { validateGallery } from './gallery-core.js?v=20261208-gallery2';
 import { renderContent } from './content-render.js';
 const target = document.querySelector('main .content');
 try {

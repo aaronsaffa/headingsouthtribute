@@ -1,6 +1,6 @@
 import { defaults, validateContent } from '../assets/content-core.js';
 import { renderContent } from '../assets/content-render.js';
-import { MAX_PHOTOS, photoSource, validateGallery } from '../assets/gallery-core.js';
+import { MAX_PHOTOS, photoSource, validateGallery } from '../assets/gallery-core.js?v=20261208-gallery2';
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, className) => { const item = document.createElement(tag); if (text) item.textContent = text; if (className) item.className = className; return item; };
@@ -51,7 +51,7 @@ export function initContentManager({ getKey }) {
   async function galleryApi(body) {
     const response = await fetch('/api/gallery?admin=1', { method: body ? 'POST' : 'GET', cache: 'no-store', signal: AbortSignal.timeout(body ? 120000 : 30000), headers: { Authorization: `Bearer ${getKey()}` }, ...(body ? { body } : {}) });
     const result = await response.json().catch(() => ({ error: 'Gallery publishing is not available here. Browser drafts still work.' }));
-    if (!response.ok) throw new Error(result.error || 'Could not connect to the saved gallery.');
+    if (!response.ok || result.error) throw new Error(result.error || `Could not connect to the saved gallery (HTTP ${response.status}).`);
     return result;
   }
   function loadPhotos(items) {
@@ -81,18 +81,6 @@ export function initContentManager({ getKey }) {
   $('gallery-check').addEventListener('click', () => checkPublication());
   $('gallery-publish').addEventListener('click', async () => {
     if (working || galleryBusy || preview || staleGallery || !galleryState.configured || !Number.isSafeInteger(galleryState.revision)) return;
-    const missingDescription = photos.findIndex(photo => photo.visible && !photo.alt.trim());
-    if (missingDescription !== -1) {
-      const description = $('gallery-list').children[missingDescription].querySelector('[data-image-description]');
-      const message = `Photo ${missingDescription + 1} needs an image description before publishing.`;
-      description.setCustomValidity(message);
-      description.reportValidity();
-      description.focus();
-      status('gallery', message);
-      say(message);
-      return;
-    }
-
     const form = new FormData();
     try {
       const items = photos.map((photo, index) => {
@@ -116,6 +104,10 @@ export function initContentManager({ getKey }) {
     setButtons();
     status('gallery', 'Saving your photo batch…');
     try {
+      // Retain the selected files if the network fails or this page is refreshed.
+      try { await browserDraft('manager-gallery', { baseRevision: galleryState.revision, photos: photos.map(({ src, ...photo }) => photo) }); }
+      catch { /* Browser storage is optional; it must not prevent publishing. */ }
+      if (generation !== session) return;
       const result = await galleryApi(form); if (generation !== session) return;
       // Keep local previews while checking the public view of the saved publication.
       photos = result.gallery.photos.map((photo, index) => ({ ...photo, src: photos[index].src, ...(photos[index].blob ? { blob: photos[index].blob } : {}) }));
@@ -176,7 +168,7 @@ export function initContentManager({ getKey }) {
     $('gallery-count').textContent = `${photos.length} photo${photos.length === 1 ? '' : 's'}`;
     photos.forEach((photo, index) => {
       const card = node('article'); const image = node('img'); image.src = photo.src; image.alt = photo.alt || 'Selected photo preview';
-      const description = field('Image description (required for visible photos)', photo.alt, value => { photo.alt = value; mark('gallery'); }, { placeholder: 'Describe what is shown in this photo' });
+      const description = field('Image description (optional)', photo.alt, value => { photo.alt = value; mark('gallery'); }, { placeholder: 'Describe what is shown in this photo' });
       description.querySelector('input').dataset.imageDescription = '';
       card.append(image, field('Caption (optional)', photo.caption, value => { photo.caption = value; mark('gallery'); }), description, visibleField(photo, 'gallery'), orderActions(photos, index, 'gallery', renderGallery)); $('gallery-list').append(card);
     });
@@ -269,12 +261,11 @@ export function initContentManager({ getKey }) {
           photos.push({ blob, caption: '', alt: '', visible: true, src: URL.createObjectURL(blob) }); mark('gallery');
         } catch { errors.push(`${file.name}: this image could not be opened.`); }
       }
-      if (generation === session) { renderGallery(); say(errors.length ? errors.join(' ') : 'Photos added to the draft. Add descriptions, then save the browser draft.'); }
+      if (generation === session) { renderGallery(); say(errors.length ? errors.join(' ') : 'Photos added to the draft. Save the browser draft or publish the gallery.'); }
     } finally { galleryBusy = false; $('gallery-files').disabled = false; $('gallery-save').disabled = false; setButtons(); }
   });
   $('gallery-save').addEventListener('click', async () => {
     if (galleryBusy || working || !active) return;
-    if (photos.some(photo => photo.visible && !photo.alt.trim())) { say('Add an image description for each visible photo before saving.'); return; }
     const session = generation;
     working = true; setButtons();
     try {

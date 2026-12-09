@@ -17,7 +17,7 @@ Redeploy after adding bindings. Pages settings remain framework None, build `exi
 
 ## Client workflow
 
-Sign in at `/admin/`, choose Gallery, select photos, and enter image descriptions for visible images. Captions are optional. Reorder and hide photos as needed. Save browser draft retains edits on this device; Preview shows the draft without publishing. Publish gallery saves the photo batch and updates the gallery for visitors on their next page load, without rebuilding the site. The manager checks the public response before showing that the gallery is live.
+Sign in at `/admin/`, choose Gallery, and select photos. Captions and image descriptions are optional. Reorder and hide photos as needed. Save browser draft retains edits on this device; Preview shows the draft without publishing. Publish gallery also attempts to retain a browser draft before uploading, then saves the photo batch and updates the gallery for visitors on their next page load, without rebuilding the site. The manager checks the public response before showing that the gallery is live. If publishing fails, the error appears beside the gallery buttons; keep the draft instead of reloading the saved gallery, which replaces it.
 
 Source files may be JPG, PNG, or WebP up to 12 MB. The browser converts them to WebP at most 1920 pixels wide/tall. Upload limits are 2 MB per optimized photo, 10 new photos and 12 MB total per batch, and 100 photos per gallery. Keep originals separately. Original filenames and embedded image metadata are not stored.
 
