@@ -8,16 +8,10 @@ const shapes = {
   follow: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'm16 8-3 5-5 3 3-5Z' }]]
 };
 
-export function decoratePageHeading(heading, section) {
-  if (!heading || !Object.hasOwn(shapes, section) || heading.classList.contains('page-heading')) return;
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', width: 48, height: 48, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', focusable: 'false' })) svg.setAttribute(name, value);
-  for (const [tag, attributes] of shapes[section]) {
-    const shape = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [name, value] of Object.entries(attributes)) shape.setAttribute(name, value);
-    svg.append(shape);
-  }
-  const icon = document.createElement('span'); icon.className = 'page-heading-icon'; icon.setAttribute('aria-hidden', 'true'); icon.append(svg);
-  const title = document.createElement('span'); title.className = 'page-heading-title'; title.append(...heading.childNodes);
-  heading.classList.add('page-heading'); heading.append(icon, title);
+// Also used offline to put complete headings in the initial HTML, before scripts load.
+export function pageHeadingMarkup(title, section) {
+  if (!Object.hasOwn(shapes, section)) throw new Error(`Unknown heading section: ${section}`);
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const drawing = shapes[section].map(([tag, attributes]) => `<${tag} ${Object.entries(attributes).map(([name, value]) => `${name}="${escape(value)}"`).join(' ')}></${tag}>`).join('');
+  return `<h1 class="page-heading"><span class="page-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">${drawing}</svg></span><span class="page-heading-title">${escape(title)}</span></h1>`;
 }

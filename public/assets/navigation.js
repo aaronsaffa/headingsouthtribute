@@ -1,6 +1,3 @@
-import { decoratePageHeading } from './page-heading.js?v=20261209-reference';
-
-if (document.body.classList.contains('subpage')) decoratePageHeading(document.querySelector('.content h1'), location.pathname.split('/').pop().replace('.html', ''));
 const header = document.querySelector('header');
 const toggle = header.querySelector('.menu-toggle');
 const panel = header.querySelector('.nav-panel');

@@ -11,6 +11,8 @@ async function files(directory) {
   return result;
 }
 let count = 0;
+const headings = spawnSync(process.execPath, ['scripts/sync-page-headings.mjs', '--check'], { encoding: 'utf8' });
+if (headings.status !== 0) throw new Error(headings.stderr);
 for (const file of [...await files('public'), ...await files('functions')]) {
   if (!/\.(js|mjs|html|css)$/.test(file)) continue;
   const source = await readFile(file, 'utf8'), javascript = /\.m?js$/.test(file);
