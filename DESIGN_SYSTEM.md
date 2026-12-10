@@ -18,7 +18,7 @@ The visual direction is cinematic, modern Americana: restrained dark surfaces, w
 | Type | `--font-display` Georgia; `--font-body` Arial/Helvetica/system sans |
 | Spacing | `--space-*`: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 px |
 | Corners | `--radius-control` 10px; `--radius-card` 12px; `--radius-panel` 24px; `--radius-thumbnail` 18px |
-| Layout | Responsive `--page-gutter` / `--panel-padding`; 1120px reading panel, 1280px wide panel |
+| Layout | Responsive `--page-gutter` / `--panel-padding`; all public interior panels share the 1280px `--container-wide` cap; homepage card retains its separate layout |
 | Navigation | `--nav-max-width` 1360px; `--nav-height` 80px; shared `--nav-brand-width`, `--nav-column-gap`, `--nav-link-gap` |
 | Glass surface | `--panel-blur` 12px; bronze panel border; `--shadow-panel` restrained 12/40px shadow |
 | Gallery | 3:2 crop; 280px minimum grid track, 420px maximum thumbnail width; 24px grid gap |

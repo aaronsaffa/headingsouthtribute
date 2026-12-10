@@ -46,7 +46,7 @@ main { flex: 1; display: flex; flex-direction: column; padding-block: clamp(32px
 .debut time { font: 24px/1.4 var(--font-display); }
 .debut > a { display: inline-block; min-height: 44px; padding-block: 10px; margin-top: 4px; font-size: 14px; }
 footer { display: flex; justify-content: space-between; gap: 20px; padding-top: 24px; color: var(--color-muted); font: 11px/1.6 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
-.content { width: 100%; max-width: var(--container-reading); margin-inline: auto; background: var(--color-panel); padding: var(--panel-padding); border: 1px solid var(--color-panel-border); border-radius: var(--radius-panel); -webkit-backdrop-filter: blur(var(--panel-blur)); backdrop-filter: blur(var(--panel-blur)); box-shadow: var(--shadow-panel); }
+.content { width: 100%; max-width: var(--container-wide); margin-inline: auto; background: var(--color-panel); padding: var(--panel-padding); border: 1px solid var(--color-panel-border); border-radius: var(--radius-panel); -webkit-backdrop-filter: blur(var(--panel-blur)); backdrop-filter: blur(var(--panel-blur)); box-shadow: var(--shadow-panel); }
 .content h1 { font-size: clamp(40px, 5vw, 72px); }
 .page-heading { display: flex; align-items: center; gap: 20px; }
 .page-heading-title { min-width: 0; }

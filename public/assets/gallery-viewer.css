@@ -1,4 +1,3 @@
-.gallery-content { max-width: var(--container-wide); }
 .gallery-content > .photo-preview-grid { margin-top: clamp(28px, 4vw, 44px); }
 .managed-content .gallery-photo-link { position: relative; display: block; width: 100%; padding: 0; border: 1.5px solid var(--color-thumbnail-border); border-radius: var(--radius-thumbnail); background: var(--color-surface); cursor: pointer; overflow: hidden; transform-origin: center; transition: transform var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast); }
 .gallery-photo-link img { aspect-ratio: var(--gallery-thumbnail-ratio); object-fit: cover; transition: filter var(--motion-fast); }
